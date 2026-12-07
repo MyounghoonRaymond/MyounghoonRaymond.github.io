@@ -1,11 +1,10 @@
-
 MAC 주소 구성=제조회사+일련번호
 IP 주소 구성=네트워크ID+호스트ID
 FQDN 주소 구성=호스트명+도메인명
 
 논리적 주소(3계층주소)
 종류
--Appletalkk
+-Appletalk
 -IPx
 -IP (내 컴퓨터가 사용하고 있는 논리적 주소)
 
@@ -19,8 +18,7 @@ cmd에서 ipconfig로 몇 번째 망의 몇 번째 컴퓨터인지 확인가능.
 
 물리적 주소(2계층 주소)
 종류
--Token Ring
------------
+-Token Ring, Ethernet, FDDI
 
 cmd에서 ipconfig /all 입력하게되면 물리적 주소 확인가능
 이더넷 카드의 물리적 주소 = MAC 주소(12자리 16진수 표현 48비트)
@@ -170,4 +168,4 @@ dns cache table : ipconfig/displaydns
 
 `ipconfig /displaydns`에서 `CNAME`과 `A(호스트)` 레코드가 나뉘어 뜨는 이유
 
-`[www.naver.com](https://www.naver.com)`은 실제 서버 IP에 직접 연결되지 않고, 트래픽 분산(CDN/GSLB)을 위해 별칭(`CNAME`)을 한 번 거쳐서 최종 IP(`A 레코드`)를 찾아가는 구조로 되어 있기 때문입니다.
+`[www.naver.com](https://www.naver.com)`은 실제 서버 IP에 직접 연결되지 않고, 트래픽 분산(CDN/GSLB)을 위해 별칭(`CNAME`)을 한 번 거쳐서 최종 IP(`A 레코드`)를 찾아가는 구조로 되어 있기 때문입니다.d

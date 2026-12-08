@@ -1,310 +1,270 @@
-MAC 주소 구성=제조회사+일련번호
-IP 주소 구성=네트워크ID+호스트ID
-FQDN 주소 구성=호스트명+도메인명
-
-논리적 주소(3계층주소)
-종류
--Appletalk
--IPx
--IP (내 컴퓨터가 사용하고 있는 논리적 주소)
-
-IP address 입력하게되면 Subnet Mask를 항상 쓰는데
-IP address = Network ID + Host ID
-cmd에서 ipconfig로 몇 번째 망의 몇 번째 컴퓨터인지 확인가능. ex) 192.168.55.30 이면 192.168.55.0 망의 30번째
-+윈도우 검색창에 ncpa.cpl 검색으로도 확인 및 설정 가능.
-
-내부망 = 네트워크 아이디를 기준으로 A 와 B의 송수신지가 동일하면 내부망
-외부망 = 네트워크 아이디를 기준으로 A 와 C의 송수신지가 다르면 수신자 C는 외부망
-
-물리적 주소(2계층 주소)
-종류
--Token Ring, Ethernet, FDDI
-
-cmd에서 ipconfig /all 입력하게되면 물리적 주소 확인가능
-이더넷 카드의 물리적 주소 = MAC 주소(12자리 16진수 표현 48비트)
- ex)물리적 주소: 00-E0-4C-18-73-08
--00-E0-4C : OUI번호
--18-73-O8: 몇 번째 만들어진 랜카드 번호
-
-클라이언트가 있어야만 서버가 존재한다.
-Fully Qualified Domain Name (FQDN, 7계층 주소)
-Host Name + Domain Name
-Host Name -> 프로토콜명을 사용하고 있어서 사이트에 들어가지 않아도 알 수 있다.
-
-LAN, WAN구간을 사용하냐에 따라서
-컴퓨터가 데이터를 전송하기 위해서 반드시 필요한게 IP, MAC 주소
-
-네트워크 주소 관련 서비스 프로토콜
--DNS: 문자주소를 기반으로 IP주소를 알려주는, IP주소를 기반으로 문자주소를 알려주는.
--ARP
--DHCP
--NAT
-DNS, ARP, DHCP의 취약점을 이용한 공격이 많다.
-
-1) 운영체계를 이해해야한다.
-2) 이해를 바탕으로 취약점을 확인한다.
-3) 취약점에 대한 대응 방안을 모색하는 것이 네트워크 보안
-   네트워크 보안 = 네트워크 해킹 + 대응 방안
-
-포트번호(4계층주소) 와 ProcessID는 다르다.
-계산기 : ProcessID , (단독운영되는 건 포트번호가 없다.)
-크롬   : ProcessID, 포트번호(데이터 통신과 관련이 있으면 포트번호가 있다.)
-MS word: ProcessID, 포트번호
-Melon  :  ProcessID, 포트번호
-
-활성화된 프로그램 번호 = ProcessID
-Client Program에 부착되는 번호를 Dynamic Port(운영체제가 부여하는 동적포트)가 관리.
-서버용 프로그램의 포트 번호는 Well-Known Port (관리자가 부여, 한 번 세팅하면 영구적, static)
-Well-Known Port : 클라이언트에게 잘 알려진 포트
-프로그램 번호를
-"C:\Windows\System32\drivers\etc\services" -> 메모장으로 열기
-ㄴ 서비스 이름 -> 포트 번호 확인 가능 ex) http-> 80/tcp
-
-2^16 = 65536 -> 포트번호는 0~65535 (동적포트)
-
-패킷 분석
--unicast, broadcast, multicast packet 분석
-
-Unicast 전송모드
-OS를 통해 포트주소를 알아냄.
-DNS(문자주소를 기반으로 IP주소를 알려줌)의 기능을 통해 수신지IP를 알아냄
--ARP를 통해 수신 IP로 수신지 MAC 주소를 알려줌
-
-데이터통신에는 송신지 ,수신지 주소가 다 필요.
-
-브로드캐스트 주소
--가상 주소
--시스템/애플리케이션 운영 시 사용하는 주소
-*시스템: 운영체제 (PC, 라우터, 스위치, 방화벽 => 네트워크 장비)
--운영체제 설치 시 자동할당
-
-- BIP : 255.255.255.255(local broadcast, 애플리케이션 운영 시)
-  192.168.1.255(directed broadcast, 데이터 전송 시, 비연속 네트워크일 경우)
-  -BMAC:
-  FFFF.FFFF.FFFF (or FF.FF.FF.FF.FF.FF, FF:FF:FF:FF:FF:FF)
-
-DHCP 데이터는 자동으로 포트주소 나오고, 자동으로 도미노처럼 수신IP, 수신MAC 주소들이 나와서,
-DNS나 ARP의 네트워크 주소서비스가 필요없다.
-
-멀티캐스트 주소 (224-239.X.X.X : Multicast IP주소)
--가상 주소
--시스템/애플리케이션 운영 시 사용하는 주소
-*시스템: 운영체제 (PC, 라우터, 스위치, 방화벽 => 네트워크 장비)
--운영체제/애플리케이션 설치 시 자동할당
-
-- MIP : 224~239
-- MMAC: 01.00.5e.XX.XX.XX
-
-cmd에서 arp -a : arp cache table을 확인하는 명령어
-
-ARP : 브로드캐스트(질의 패킷: request패킷)/유니캐스트(응답 패킷: reply패킷) 방식으로 운영
-
-ARP Cache table : IP주소와 MAC주소의 대응 관계를 저장한 테이블
-cache table:
--휘발성 특징,
--aging time:캐시테이블에 저장되어 있는 정보가 일정시간동안 사용되지 않으면 자동으로 삭제되는 시간(동적에만 적용된다.)
--정적의 의미: 관리자(os)가 자주 사용되거나 자주 사용할 거 같은 것을 설정해둔 것이라 aging time 적용되지 않는다.
--동적의 의미: arp를 통해서 상대방의 ip와 mac주소를 알아냈다(전원을 끄거나 일정시간 사용되지 않으면 삭제)
-
-table 별 대응관계 정리
-
-MAC address table = MAC address : 출구번호
-
-Routing table = IP address : 출구번호
-
-ARP cache table = IP address : MAC address
-
-게이트웨이
--기능: 망과 망을 연결시켜 줌
--장비: 라우터, 멀티레이어 스위치, 게이트웨이(방화벽)
--목적지가 외부망일 경우 게이트웨이를 사용
-
-ping은 echo-request, echo-reply 라는 두 개의 패킷이 있다.(갔다가 돌아오는 건 아니고 가는 패킷, 오는 패킷 하나씩)
-ping 192.168.1.20
-1단계. ARP cache table 조회
-2단계. ARP request
-3단계. ARP reply
-4단계. ARP cache table 목적지 주소 등록
-5단계. echo request
-6단계. echo reply
-
-라우터, 스위치, 허브의 공통된 기능: 데이터 전달 기능
-Forwarding : 하나의 송신지 포트에서 하나의 수신지 포트로 트래픽 전송
-Flooding : 송신지 포트를 제외한 나머지 포트들로 트래픽 전송
--유니캐스트 패킷 : 포워드 또는 플러딩 방식으로 데이터 전달
--브로드캐스트/멀티캐스트 패킷 : 플러딩 방식으로 데이터 전달
-
-스위치(수신지IP에 대해 인식못함)
--2계층 장비
--경로 DB : MAC address table(MAC address: 출구번호)
--2가지 데이터 전달 방법:
-forwarding(MAC address table에 목적지 정보가 있는 경우),
-flooding(MAC address table에 목적지 정보가 없는 경우)
-
-브로드캐스트 전송방법: flooding
-
-경로 DB: 브로드캐스트/멀티캐스트 주소는 등록되지 않음.
-
-라우터
--3계층 장비
--경로 DB: Routing table(IP 주소: 출구번호)
--1가지 데이터 전달 방법
-forwarding : 목적지 정보가 경로 DB에 있는 경우
- 목적지 정보가 경로 DB에 없는 경우 폐기: drop
-[정리]
-유니캐스트 패킷: 포워딩 또는 폐기
-브로드캐스트/ 멀티캐스트 패킷: 폐기
-
-허브(1계층 장비)
--기준주소 없고, 경로DB도 없다.
--유니캐스트/브로드캐스트/멀티캐스트 패킷: 플러딩
-
-전달 장비
--허브(하급 장비) : 목적지까지 데이터 전달 가능 / 오버헤드 문제
--라우터(상급 장비-drop기능으로 필터): 목적지까지 데이터 전달 불가능할 수 있음
--스위치(중급 장비): 목적지까지 데이터 전달가능 / 허브보다는 오버헤드가 작음
-
-Media Translation(목적지가 외부망일 때만 사용)
--송신지에서 수신지까지 가는 동안
--3계층 변함이 없음
--2계층 주소가 계속 변함(Source MAC, Destination MAC)
-
-DNS Server
--( 문자주소 : IP 주소 )레코드들로 구성되어 있는 DB
--외부망을 사용할 수 있다. ex) 192.168.50.20. 에서의 DNS Server가 192.168.10.20
-
-arp cache table : arp -a
-dns cache table : ipconfig/displaydns
-
-`ipconfig /displaydns`에서 `CNAME`과 `A(호스트)` 레코드가 나뉘어 뜨는 이유
-
-`[www.naver.com](https://www.naver.com)`은 실제 서버 IP에 직접 연결되지 않고, 트래픽 분산(CDN/GSLB)을 위해 별칭(`CNAME`)을 한 번 거쳐서 최종 IP(`A 레코드`)를 찾아가는 구조로 되어 있기 때문입니다. 
-
-
-DNS 주소조회방법
-
-- 정방향조회: 문자주소를 기반으로 IP 주소를 조회
-- 역방향조회: IP주소를 기반으로 문자주소를 조회
-  DNS Query: DNS클라이언트의 질의 메시지
-  DNS Response: DNS서버의 응답 메시지
-  DNS 클라이언트: DNS서버에게 DNS 서비스를 제공받는 컴퓨터
-
-DNS 8.8.8.8 => google
-
-수신지ip주소 조회(빠른 순서대로 진행)
-
-1. DNS 캐시 조회: ipconfig /displaydns
-2. Host.txt 파일 조회: \windows\system32\drivers\etc\hosts
-3. DNS 서버: DNS Request/Response
-
-수신지 ip를 알아냈으면 (송신자의)서브넷마스크를 이용하여 수신자가 내부망/외부망에 있는지 확인
-arp request로 수신자 MAC주소 조회하기 전에
-내부망이면
-arp cache table에서 arp 캐쉬를 조회해서 ip주소에 해당하는 mac주소가 있는지 먼저 확인해보고 있으면
-굳이 arp request reply 과정을 진행하지 않는다.
-수신지 ip주소와 mac주소를 다 알아냈으면 트래픽 전송
-외부망이면
-게이트웨이의 MAC주소 조회
-arp 캐쉬 조회
-arp request/reply
-media  translation 방법으로 트래픽 전송
-
-상위계층 -개발자,분석,DB : 7,6,5계층
-하위계층 -인프라담당자: 1,2,3계층 (전기,전자 담당쪽이 보통 physical 1계층)
-중계계층 -4계층
-서버 담당자: 3,4,5계층
-switch : 2계층 장비
-router : 3계층 장비
-애플리케이션 보안 = 애플리케이션 취약점 + 대응방안 (7,6,5계층)
-시스템 보안 = 서버의 취약점(계정관리, 파일관리) + 대응방안(5,4,3계층)
-네트워크 보안 = 인프라 취약점 (네트워크 프로토콜 취약점 + 대응방안(3,2,1계층)
-
-Application 7계층 : UI를 통해 데이터를 생성, http를 사용하는 melon, google등 전부 7계층이다, FTP, Telnet, SMTP 등
-host = endpoint
-HTTP는 stateless의 특징이 있다.
-stateless: 서버가 클라이언트의 이전 요청이나 상태(State)를 저장하지 않고, 모든 요청을 완전히 독립적인 별개의 요청으로 처리
-
-Presentation 6계층 :
--부호화(encoding) : 이진화 ex)ASCII, UNICODE, BCD 등
--압축 : 데이터 크기를 줄이는 작업 ex) png, jpg, mp4, zip 등
--암호화 : 기밀성 보장작업 ex) RSA, DES 등
-
-Session 5계층 (
-
-- swtich에는 라우터가 없다.
-  -서비스 개시: 인증( ID/PW를 확인 후 인증값 발급)
-  -서비스 유지: 지속적 인증(서비스 요청 시 서버가 발급해준 인증값 제시)
-  -서비스 해지: 인증값 만료
-
-router: 기기
-routing: 최적 경로 선정하는 작업
-route: 최적경로
-Transport 4계층 (서비스 요청하기 전에 상대방의 상태를 확인하는 층)
--송수신지 간의 상태 점검 (데이터의 송수신 가능상태 확인)
--3 Way Handshaking (클라이언트와 서버가 정상적으로 송수신할 수 있는 상태인지 확인하는 것): 가상회선 설정, 유지, 해지
--가상회선 설정 ex)서버 활성화, 서비스 활성화
--가상회선 유지
--가상회선 해지 ex)서버 비활성화, 서버 활성화&서비스 비활성화
-
-Routing
--데이터 전달기능
--오류제어
-LAN
-==> 공유장비(스위치,허브)를 이용해서 데이터 전달
-==>데이터 충돌 ==>데이터 전송 실패 ==> 데이터 재전송
-==> 데이터 전송 지연 유발 ==>해결안 공유매체접근제어 기술: CMSA/ CD
-
-ethernet LAN card 에는 CSMA/CD기능, 오류검출 기능 있다.
-
-오류 제어: 무결성 점금(가용성 점검)
-
-- 송신지 : 원본데이터에 오류검출코드를 기반으로 무결성 점검 ==> LAN
-- 수신지: 오류검출코드를 기반으로 원본데이터를 점검 ==> LAN
-
--캡슐화: 송신지 측
--역 캡슐화(De-encapsulation): 수신자 측(하위계층에서 상위계층), 제어정보 제거
-Encapsulation(캡슐화) : 원본 데이터 + 송수신지 port 번호 처럼 payload된 원본 데이터에 제어 정보를 첨부하는 것
-
-4,3 계층은 os(운영체제)가 캡슐화해서 준다.
-7~5 계층은 service program(http등)이 캡슐화해서 준다.
-2~1 계층은 LAN card가 캡슐화해서 준다.
-
-제어 데이터
--헤더 : 원본 데이터 앞에 붙는 제어 데이터
--트레일러 : 원본 데이터 뒤에 붙는 제어 데이터
-
-송신 데이터 = 원본 데이터 + 제어 데이터
-
-7~5계층 데이터 - 데이터
-4계층 데이터 - segment(=Datastream) : 송수신지 tcp(port번호)헤더 + payload
-3계층 데이터 - packet (=Datagram) : 송수신지 ip 헤더 + payload
-2계층 데이터 - frame : ethernet 헤더 + payload
-
-tcp/ip에서
-5,6,7 계층 : application layer (원하는 서비스를 제공해주는)
-4 계층: transport layer
-3계층: internet layer
-1-2 계층 : NetworkAccess layer
-ARP : 3계층 -> arp헤더 : arp > ethernet
-TCP : 4계층 -> tcp 헤더: tcp > ip> ethernet
-tcp계약의 서비스인 http: 7계층 -> HTTP 헤더 : http > tcp > ip > ethernet
-DNS는 TCP/UDP 둘 다 부착 가능 : if) UDP 이면 udp헤더: udp > ip> ethernet
-
-tcp : 느리고, 버려지는 것 없이
-udp : 빠르지만 버려지는 것 있음
-FTP: 파일전송 - tcp
-TFTP - udp
-SSH : 원격접속(암호문)
-Telnet : 원격접속 (평문)
-
-wireshark:  packet 수집+분석
-LAN card 모드
--일반모드
-[ ] => 메타 데이터: 속성
-Hypertext Transfer Protocol = HTTP : 원본데이터
-Transmission Control Protocol = TCP : 4계층 tcp헤더 확인가능
-Internet Protocol = IP : 3계층 송수신지 ip헤더 확인가능
-Ethernet :=2계층 이더넷에서 crc확인하려면 : 프로토콜 설정 -> have FCS -> always-> Frame check sequence 나타남(FCS)-> crc확인가능
-
-Header Checksum: 전송 도중 전기적 간섭이나 장비 오류 등으로 인해 IPv4 헤더의 비트 값이 변조되거나 손상되었는지 검사하는 오류 검출 값
-Fragment Offset: 큰 IP 패킷이 네트워크의 최대 전송 단위(MTU)를 초과하여 여러 조각으로 쪼개졌을 때(단편화, Fragmentation), 수신 측에서 이 조각이 원래 데이터의 몇 번째 위치에 있던 조각인지 알려주는 순서/위치 값입니다.
+
+## 1. 네트워크 주소 체계 (MAC, IP, FQDN)
+
+- **MAC 주소 구성:** 제조회사 + 일련번호
+- **IP 주소 구성:** 네트워크 ID + 호스트 ID
+- **FQDN 주소 구성:** 호스트명 + 도메인명
+
+### 논리적 주소 (3계층 주소)
+
+- **종류:** AppleTalk, IPX, **IP** (내 컴퓨터가 사용하고 있는 논리적 주소)
+- IP address를 입력할 때는 항상 **Subnet Mask**를 함께 사용합니다. (`IP address = Network ID + Host ID`)
+- `cmd`에서 `ipconfig` 명령어로 몇 번째 망의 몇 번째 컴퓨터인지 확인할 수 있습니다.
+  - *예시:* `192.168.55.30` 이면 `192.168.55.0` 망의 `30`번째 컴퓨터
+  - *참고:* 윈도우 검색창에 `ncpa.cpl`을 검색해서도 확인 및 설정이 가능합니다.
+- **내부망 vs 외부망**
+  - **내부망:** 네트워크 ID를 기준으로 송신지(A)와 수신지(B)가 동일하면 내부망
+  - **외부망:** 네트워크 ID를 기준으로 송신지(A)와 수신지(C)가 다르면 수신자 C는 외부망
+
+### 물리적 주소 (2계층 주소)
+
+- **종류:** Token Ring, Ethernet, FDDI
+- `cmd`에서 `ipconfig /all` 입력 시 물리적 주소를 확인할 수 있습니다.
+- **이더넷 카드의 물리적 주소 = MAC 주소** (12자리 16진수 표현, 48비트)
+  - *예시:* `00-E0-4C-18-73-08`
+  - `00-E0-4C` : OUI 번호 (제조사 식별 번호)
+  - `18-73-08` : 몇 번째로 만들어진 랜카드인지 나타내는 일련번호
+
+### FQDN (7계층 주소)
+
+- **Fully Qualified Domain Name:** `Host Name + Domain Name`
+- **Host Name:** 프로토콜명을 사용하고 있어서 사이트에 직접 들어가지 않아도 알 수 있습니다.
+- 클라이언트가 있어야만 서버가 존재합니다.
+
+### 네트워크 주소 관련 서비스 프로토콜
+
+LAN, WAN 구간을 사용함에 따라 컴퓨터가 데이터를 전송하기 위해 **IP와 MAC 주소**가 반드시 필요합니다.
+
+- **DNS:** 문자 주소를 기반으로 IP 주소를 알려주거나, IP 주소를 기반으로 문자 주소를 알려주는 프로토콜
+- **ARP**
+- **DHCP**
+- **NAT**
+- *보안 관점:* DNS, ARP, DHCP의 취약점을 이용한 공격이 많습니다.
+
+> **네트워크 보안의 핵심 (`네트워크 보안 = 네트워크 해킹 + 대응 방안`)**
+>
+> 1. 운영체계를 이해해야 한다.
+> 2. 이해를 바탕으로 취약점을 확인한다.
+> 3. 취약점에 대한 대응 방안을 모색하는 것이 네트워크 보안이다.
+
+---
+
+## 2. 포트 번호 (4계층 주소) vs Process ID
+
+- **활성화된 프로그램 번호 = Process ID** (포트 번호와는 다릅니다.)
+  - **계산기:** Process ID만 존재 (단독 운영되는 프로그램은 포트 번호가 없음)
+  - **크롬 / MS Word / Melon:** Process ID + 포트 번호 (데이터 통신과 관련이 있으면 포트 번호 부여)
+- **포트 번호의 할당 방식**
+  - **Dynamic Port (동적 포트):** Client Program에 부착되는 번호로 운영체제가 부여 및 관리합니다. ($2^{16} = 65536$, 범위: `0 ~ 65535`)
+  - **Well-Known Port (잘 알려진 포트):** 서버용 프로그램의 포트 번호로 관리자가 부여하며, 한 번 세팅하면 영구적(Static)입니다.
+- **포트 번호 확인 경로:** `C:\Windows\System32\drivers\etc\services` 파일을 메모장으로 열면 서비스 이름별 포트 번호 확인 가능 (예: `http` → `80/tcp`)
+
+---
+
+## 3. 패킷 전송 방식과 주소 체계
+
+데이터 통신에는 **송신지 주소와 수신지 주소**가 모두 필요합니다. (패킷 분석 대상: Unicast, Broadcast, Multicast)
+
+### Unicast (유니캐스트) 전송 모드
+
+1. OS를 통해 포트 주소를 알아냄
+2. **DNS** 기능을 통해 문자 주소 기반 수신지 IP를 알아냄
+3. **ARP**를 통해 수신지 IP로 수신지 MAC 주소를 알아냄
+
+### Broadcast (브로드캐스트) 주소
+
+- **특징:** 가상 주소, 시스템(PC, 라우터, 스위치, 방화벽 등 네트워크 장비) 및 애플리케이션 운영 시 사용하는 주소, 운영체제 설치 시 자동 할당
+- **BIP (Broadcast IP)**
+  - `255.255.255.255` : Local Broadcast (애플리케이션 운영 시)
+  - `192.168.1.255` : Directed Broadcast (데이터 전송 시, 비연속 네트워크일 경우)
+- **BMAC (Broadcast MAC):** `FFFF.FFFF.FFFF` (또는 `FF.FF.FF.FF.FF.FF`, `FF:FF:FF:FF:FF:FF`)
+- *참고:* **DHCP** 데이터는 포트 주소가 자동으로 나오고 도미노처럼 수신 IP와 MAC 주소가 자동 할당되므로 DNS나 ARP 서비스가 필요 없습니다.
+
+### Multicast (멀티캐스트) 주소
+
+- **특징:** 가상 주소 (`224~239.X.X.X`), 시스템/애플리케이션 설치 시 자동 할당
+- **MIP (Multicast IP):** `224 ~ 239` 대역
+- **MMAC (Multicast MAC):** `01.00.5e.XX.XX.XX`
+
+---
+
+## 4. ARP와 네트워크 테이블 정리
+
+- **ARP 동작 방식:** 브로드캐스트(질의 패킷: `ARP Request`) / 유니캐스트(응답 패킷: `ARP Reply`) 방식으로 운영
+- **ARP Cache Table 확인 명령어:** `cmd`에서 `arp -a`
+- **ARP Cache Table 특징**
+  - IP 주소와 MAC 주소의 대응 관계를 저장한 휘발성 테이블
+  - **Aging Time:** 캐시 테이블에 저장된 정보가 일정 시간 사용되지 않으면 자동 삭제되는 시간 (동적 엔트리에만 적용)
+  - **정적(Static):** 관리자(OS)가 자주 사용할 주소를 미리 설정해 둔 것으로 Aging Time이 적용되지 않음
+  - **동적(Dynamic):** ARP를 통해 상대방의 IP와 MAC 주소를 알아낸 것 (전원을 끄거나 일정 시간 미사용 시 삭제)
+
+### 테이블별 대응 관계 정리
+
+- **MAC Address Table:** `MAC Address` : `출구 번호`
+- **Routing Table:** `IP Address` : `출구 번호`
+- **ARP Cache Table:** `IP Address` : `MAC Address`
+
+### 게이트웨이와 Ping 동작 과정
+
+- **게이트웨이:** 망과 망을 연결시켜 주는 기능 (장비: 라우터, 멀티레이어 스위치, 방화벽). 목적지가 외부망일 경우 사용합니다.
+- **Ping 동작 6단계 (`ping 192.168.1.20`):** `echo-request`와 `echo-reply` 두 개의 패킷이 각각 오갑니다.
+  1. ARP cache table 조회
+  2. ARP request
+  3. ARP reply
+  4. ARP cache table에 목적지 주소 등록
+  5. echo request
+  6. echo reply
+
+---
+
+## 5. 네트워크 장비별 데이터 전달 방식
+
+라우터, 스위치, 허브의 공통된 기능은 **데이터 전달 기능**입니다.
+
+- **Forwarding:** 하나의 송신지 포트에서 하나의 수신지 포트로 트래픽 전송
+- **Flooding:** 송신지 포트를 제외한 나머지 모든 포트들로 트래픽 전송
+  - 유니캐스트 패킷: 포워딩(Forwarding) 또는 플러딩(Flooding)
+  - 브로드캐스트/멀티캐스트 패킷: 플러딩(Flooding)
+
+### 1) 허브 (Hub) - 1계층 장비
+
+- 기준 주소와 경로 DB가 없습니다.
+- 유니캐스트, 브로드캐스트, 멀티캐스트 패킷 모두 **플러딩(Flooding)** 합니다.
+- *특징:* 하급 장비. 목적지까지 데이터 전달은 가능하나 오버헤드 문제가 발생합니다.
+
+### 2) 스위치 (Switch) - 2계층 장비
+
+- 수신지 IP에 대해서는 인식하지 못합니다.
+- **경로 DB:** MAC Address Table (`MAC Address : 출구 번호`) — *브로드캐스트/멀티캐스트 주소는 등록되지 않음*
+- **전달 방법:**
+  - `Forwarding` : MAC Address Table에 목적지 정보가 있는 경우
+  - `Flooding` : MAC Address Table에 목적지 정보가 없는 경우 (브로드캐스트 포함)
+- *특징:* 중급 장비. 목적지까지 데이터 전달이 가능하며 허브보다 오버헤드가 작습니다.
+
+### 3) 라우터 (Router) - 3계층 장비
+
+- **경로 DB:** Routing Table (`IP 주소 : 출구 번호`)
+- **전달 방법:**
+  - `Forwarding` : 목적지 정보가 경로 DB에 있는 경우
+  - `Drop (폐기)` : 목적지 정보가 경로 DB에 없는 경우
+- **패킷별 처리 정리:** 유니캐스트는 포워딩 또는 폐기 / 브로드캐스트 및 멀티캐스트는 폐기
+- *특징:* 상급 장비. Drop 기능으로 필터링하므로 조건에 따라 목적지까지 데이터가 전달되지 않을 수 있습니다.
+
+### Media Translation (목적지가 외부망일 때만 사용)
+
+- 송신지에서 수신지까지 패킷이 이동하는 동안 **3계층 주소(IP)는 변함이 없지만, 2계층 주소(Source MAC, Destination MAC)는 구간마다 계속 변합니다.**
+
+---
+
+## 6. DNS 동작 및 수신지 조회 순서
+
+- **DNS Server:** `(문자 주소 : IP 주소)` 레코드들로 구성된 DB (외부망 DNS 사용 가능, 예: `192.168.50.20` 대역에서 `192.168.10.20` DNS 사용)
+- **캐시 확인 명령어:**
+  - ARP cache table: `arp -a`
+  - DNS cache table: `ipconfig /displaydns`
+- **`ipconfig /displaydns`에서 `CNAME`과 `A(호스트)` 레코드가 나뉘어 뜨는 이유:**
+  - `www.naver.com`은 실제 서버 IP에 직접 연결되지 않고, 트래픽 분산(CDN/GSLB)을 위해 별칭(`CNAME`)을 한 번 거쳐서 최종 IP(`A 레코드`)를 찾아가는 구조로 되어 있기 때문입니다.
+- **DNS 조회 방식:**
+  - **정방향 조회:** 문자 주소를 기반으로 IP 주소 조회
+  - **역방향 조회:** IP 주소를 기반으로 문자 주소 조회
+  - *용어:* DNS Query(클라이언트 질의), DNS Response(서버 응답), Google Public DNS(`8.8.8.8`)
+
+### 수신지 IP 및 MAC 주소 조회 전체 흐름
+
+1. **DNS 캐시 조회:** `ipconfig /displaydns`
+2. **Hosts 파일 조회:** `C:\Windows\System32\drivers\etc\hosts`
+3. **DNS 서버 질의:** DNS Request / Response
+4. **내부망 / 외부망 판별:** 알아낸 수신지 IP와 송신자의 서브넷 마스크를 이용해 내부망인지 외부망인지 확인
+   - **내부망인 경우:** ARP Cache Table을 먼저 조회해 MAC 주소가 있으면 바로 전송하고, 없으면 ARP Request/Reply를 거쳐 트래픽 전송
+   - **외부망인 경우:** 게이트웨이의 MAC 주소를 조회(ARP 캐시 조회 → ARP Request/Reply)한 뒤 **Media Translation** 방식으로 트래픽 전송
+
+---
+
+## 7. OSI 7계층과 보안 영역, 캡슐화
+
+### 계층별 담당자 및 보안 영역
+
+- **상위 계층 (7, 6, 5계층):** 개발자, 분석가, DB 담당자
+  - *애플리케이션 보안* = 애플리케이션 취약점 + 대응 방안 (7, 6, 5계층)
+- **중계 계층 (4계층) / 서버 담당자 (3, 4, 5계층):**
+  - *시스템 보안* = 서버 취약점(계정/파일 관리) + 대응 방안 (5, 4, 3계층)
+- **하위 계층 (1, 2, 3계층):** 인프라 담당자 (전기·전자 담당은 주로 Physical 1계층)
+  - *네트워크 보안* = 인프라 취약점(네트워크 프로토콜 취약점) + 대응 방안 (3, 2, 1계층)
+
+### 계층별 주요 특징
+
+- **Application (7계층):** UI를 통해 데이터를 생성 (HTTP를 사용하는 Melon, Google, FTP, Telnet, SMTP 등). `Host = Endpoint`
+  - **HTTP의 Stateless 특징:** 서버가 클라이언트의 이전 요청이나 상태(State)를 저장하지 않고, 모든 요청을 완전히 독립적인 별개의 요청으로 처리합니다.
+- **Presentation (6계층):**
+  - **부호화(Encoding):** 이진화 (ASCII, UNICODE, BCD 등)
+  - **압축:** 데이터 크기를 줄이는 작업 (`png`, `jpg`, `mp4`, `zip` 등)
+  - **암호화:** 기밀성 보장 작업 (`RSA`, `DES` 등)
+- **Session (5계층):** (참고: 스위치에는 라우터 기능이 없음)
+  - **서비스 개시:** 인증 (ID/PW 확인 후 인증값 발급)
+  - **서비스 유지:** 지속적 인증 (서비스 요청 시 서버가 발급해 준 인증값 제시)
+  - **서비스 해지:** 인증값 만료
+- **Transport (4계층):** 서비스 요청 전 상대방의 상태를 확인하는 계층
+  - 송수신지 간 상태 점검 및 **3-Way Handshaking**을 통한 가상회선 제어
+  - *가상회선 설정:* 서버 활성화, 서비스 활성화 / *유지* / *해지:* 서버 비활성화, 서버 활성화 & 서비스 비활성화
+- **Network (3계층) & Routing:**
+  - *용어 구분:* `Router`(기기), `Routing`(최적 경로 선정 작업), `Route`(최적 경로)
+  - 데이터 전달 기능 및 오류 제어 수행
+
+### LAN 충돌 제어와 오류 제어
+
+- **CSMA/CD:** LAN 환경에서 공유 장비(스위치, 허브)를 이용해 데이터를 전달할 때 발생하는 데이터 충돌 → 전송 실패 → 재전송 → 지연 문제를 해결하기 위한 공유 매체 접근 제어 기술입니다.
+- 이더넷 랜카드(Ethernet LAN Card)에는 **CSMA/CD 기능과 오류 검출 기능**이 내장되어 있습니다.
+- **오류 제어 (무결성/가용성 점검):**
+  - **송신지:** 원본 데이터에 오류검출코드를 기반으로 무결성 점검 후 LAN으로 전송
+  - **수신지:** 수신 후 오류검출코드를 기반으로 원본 데이터 점검
+
+### 캡슐화(Encapsulation)와 계층별 데이터 단위
+
+- **캡슐화(송신지 측):** 원본 데이터(Payload)에 송수신지 포트 번호 같은 제어 정보를 첨부하는 과정
+- **역캡슐화(De-encapsulation, 수신지 측):** 하위 계층에서 상위 계층으로 올라가며 제어 정보를 제거하는 과정
+- **제어 데이터:**
+  - **헤더(Header):** 원본 데이터 앞에 붙는 제어 데이터
+  - **트레일러(Trailer):** 원본 데이터 뒤에 붙는 제어 데이터
+  - `송신 데이터 = 원본 데이터 + 제어 데이터`
+- **캡슐화 주체 및 데이터 단위:**
+  - **7~5계층:** Service Program(HTTP 등)이 캡슐화 → **데이터(Data)**
+  - **4계층:** OS(운영체제)가 캡슐화 → **세그먼트(Segment = Datastream)** (`TCP 포트 헤더 + Payload`)
+  - **3계층:** OS(운영체제)가 캡슐화 → **패킷(Packet = Datagram)** (`IP 헤더 + Payload`)
+  - **2~1계층:** LAN Card가 캡슐화 → **프레임(Frame)** (`Ethernet 헤더 + Payload`)
+
+---
+
+## 8. TCP/IP 프로토콜 스택 및 Wireshark 분석
+
+### TCP/IP 4계층 구조 및 헤더 캡슐화 순서
+
+- **5, 6, 7계층:** Application Layer (원하는 서비스 제공)
+- **4계층:** Transport Layer
+- **3계층:** Internet Layer
+- **1~2계층:** Network Access Layer
+
+| 프로토콜       | 계층  | 캡슐화 구조 (상위 → 하위)              |
+| :------------- | :---- | :-------------------------------------- |
+| **ARP**  | 3계층 | `ARP > Ethernet`                      |
+| **TCP**  | 4계층 | `TCP > IP > Ethernet`                 |
+| **HTTP** | 7계층 | `HTTP > TCP > IP > Ethernet`          |
+| **DNS**  | 7계층 | `DNS > UDP(또는 TCP) > IP > Ethernet` |
+
+### 주요 프로토콜 비교
+
+- **TCP vs UDP:** TCP는 느리지만 데이터 유실이 없고(신뢰성), UDP는 빠르지만 데이터가 버려질 수 있음
+- **파일 전송:** `FTP` (TCP 기반) / `TFTP` (UDP 기반)
+- **원격 접속:** `SSH` (암호문 전송) / `Telnet` (평문 전송)
+
+### Wireshark 패킷 분석 포인트
+
+- **Wireshark:** 패킷 수집 및 분석 도구 (LAN card 모드: 일반 모드 등)
+- `[ ]` 대괄호 표시 항목은 실제 전송 데이터가 아닌 Wireshark가 보여주는 **메타 데이터(속성)**입니다.
+- **계층별 확인 항목:**
+  - `Hypertext Transfer Protocol (HTTP)` : 원본 데이터 확인
+  - `Transmission Control Protocol (TCP)` : 4계층 TCP 헤더 확인
+  - `Internet Protocol (IP)` : 3계층 송수신지 IP 헤더 확인
+  - `Ethernet` : 2계층 헤더 확인 (CRC 값을 확인하려면 *프로토콜 설정 → `have FCS` → `always`* 설정 시 `Frame check sequence (FCS)` 항목이 나타남)
+- **IPv4 헤더 주요 필드:**
+  - **Header Checksum:** 전송 도중 전기적 간섭이나 장비 오류 등으로 인해 IPv4 헤더의 비트 값이 변조되거나 손상되었는지 검사하는 오류 검출 값입니다.
+  - **Fragment Offset:** 큰 IP 패킷이 네트워크의 최대 전송 단위(MTU)를 초과하여 여러 조각으로 쪼개졌을 때(단편화, Fragmentation), 수신 측에서 이 조각이 원래 데이터의 몇 번째 위치에 있던 조각인지 알려주는 순서/위치 값입니다.

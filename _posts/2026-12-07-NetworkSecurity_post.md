@@ -550,6 +550,9 @@ IPv4 헤더의 `Flags` 필드는 총 3비트로 구성됩니다. (`000. .... = F
 
 
 
+
+![ICMP Code 1](/assets/img/icmb1.png)
+
 ![ICMP Code 2](/assets/img/icmb2.png)
 
 ---

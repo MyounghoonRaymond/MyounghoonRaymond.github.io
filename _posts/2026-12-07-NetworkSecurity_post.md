@@ -547,11 +547,10 @@ IPv4 헤더의 `Flags` 필드는 총 3비트로 구성됩니다. (`000. .... = F
 - **주요 `ping` 테스트 명령어 (`ping -?`로 전체 옵션 확인 가능):**
   - `ping -l 100 10.20.64.1` : Windows 기본 ICMP 데이터 크기(`32 Bytes`)를 **`100 Bytes`**로 늘려서 전송
   - `ping -f 10.20.64.1` : IP 헤더의 **`DF(Don't Fragment)` 비트를 `1`로 설정**해 단편화 금지 상태로 패킷 전송 (경로상 최대 MTU 탐색 시 활용)
-- 
 
-![ICMP Code 1](/image/icmb1.png)
 
-![ICMP Code 2](/image/icmb2.png)
+
+![ICMP Code 2](/assets/img/icmb2.png)
 
 ---
 

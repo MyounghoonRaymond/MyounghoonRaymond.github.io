@@ -809,7 +809,7 @@ ARP Request 패킷의 데이터(`28 Bytes`) 바로 앞에는 `0x0806`이 기록�
 
     ---
 
-    ## 23. 네트워크 공격 실습 환경 및 정찰 vs 서비스 거부(DoS) 비교
+  ## 23. 네트워크 공격 실습 환경 및 정찰 vs 서비스 거부(DoS) 비교
 
     ### 실습 환경 네트워크 구성 (`192.168.10.0/24`)
 
@@ -850,7 +850,7 @@ ARP Request 패킷의 데이터(`28 Bytes`) 바로 앞에는 `0x0806`이 기록�
 
     ---
 
-    ## 24. 반사 및 증폭 공격 (DRDoS & Smurf Attack)
+  ## 24. 반사 및 증폭 공격 (DRDoS & Smurf Attack)
 
     ### 1) DRDoS (Distributed Reflection DoS, 분산 반사 서비스 거부)
 

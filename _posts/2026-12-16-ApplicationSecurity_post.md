@@ -281,6 +281,35 @@ sudo nmap -A --top-ports 100 -oX scan_result.xml 192.168.146.130
 sudo nmap -sS --source-port 53 -T2 -p 80,443 192.168.146.130
 ```
 
+
+
+## 8.9 `xsltproc`를 활용한 Nmap XML 결과의 HTML 보고서 변환
+
+`xsltproc`는 `Nmap` 등으로 스캔하여 생성한 `XML` 결과 파일을 브라우저에서 보기 편한 `HTML` 웹 페이지(보고서) 형태로 변환해 주는 리눅스 명령어 도구입니다.
+
+```bash
+# Nmap XML 결과 파일을 HTML 보고서로 변환
+xsltproc meta_result.xml -o meta_result.html
+```
+
+### 8.9-1 명령어 구성 요소 설명
+
+| 구성 요소               | 의미 및 역할                                                                                                                                       |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `xsltproc`            | `XML` 파일을 다른 형식(주로 `HTML`)으로 변환해 주는 리눅스 CLI 도구. 내부에 지정된 스타일시트(`XSL`) 정보를 읽어 깔끔한 표와 디자인으로 변환 |
+| `meta_result.xml`     | 변환할 원본 입력 파일. 보통 `nmap -oX meta_result.xml [대상IP]`처럼 `-oX` 옵션으로 저장한 스캔 결과 파일                                       |
+| `-o meta_result.html` | `-o`(`output`) 옵션으로, 변환된 결과를 `meta_result.html`이라는 파일명으로 저장하도록 지정                                                   |
+
+### 8.9-2 실무 활용 흐름 예시
+
+```bash
+# 1. Nmap 스캔 결과를 XML 형식으로 저장 (-oX 옵션)
+nmap -sV -oX meta_result.xml 192.168.146.130
+
+# 2. xsltproc를 이용해 HTML 보고서로 변환 (-o 옵션)
+xsltproc meta_result.xml -o meta_result.html
+```
+
 ## 9. Nmap 방화벽/IDS 우회 및 스푸핑 (Firewall/IDS Evasion and Spoofing)
 
 `Nmap`은 보안 장비(방화벽, IDS/IPS)의 탐지를 회피하거나 출발지 정보를 위장하여 스캔하기 위한 다양한 옵션을 제공합니다. 앞서 정리한 `8.6 속도 및 은닉 옵션`과 함께 조합하여 활용할 수 있습니다.
@@ -310,8 +339,6 @@ sudo nmap -sS -g 53 -p 80,443 192.168.146.130
 ```
 
 > **주의사항:** 위 옵션들은 `raw socket`을 조작하거나 패킷 헤더를 직접 변조하므로 대부분 관리자 권한(`sudo`)이 필요합니다. 또한 반드시 사전에 허가된 점검 대상과 범위 내에서만 사용해야 합니다.
-
-
 
 ## 10. NSE (Nmap Scripting Engine) 개념 및 활용
 

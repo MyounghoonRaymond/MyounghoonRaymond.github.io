@@ -1,4 +1,3 @@
-
 ## 1. 회원가입 파라미터 변조 (주민등록번호 유효성 검증 우회)
 
 ### 1) 정상 회원가입 요청 패킷 확인
@@ -125,8 +124,6 @@
 
 - 비교용으로 1:1 문의게시판 조회 요청(`GET /gm/ask_view.php?data=idx%3D165%26...`)이 URL 인코딩된 `data` 파라미터와 `PHPSESSID` 쿠키를 포함해 전송되는 구조입니다.
 
-
-
 ## 8. 1:1 문의게시판 타인 게시글 추가 열람 (IDOR)
 
 ![1:1 문의게시판 idx=166 변조 요청](/assets/img/4일차21.webp)
@@ -182,3 +179,118 @@
 - **대응 방안:**
   - 결제 금액(`payM`), 배송비(`transM`), 포인트 차감액(`useP`)은 클라이언트에서 넘어온 값을 신뢰하지 말고 **서버 측 DB의 실제 상품 가격과 보유 잔액을 기준으로 재계산**해야 합니다.
   - `useP` 파라미터가 반드시 `0` 이상의 정수이며 사용자의 현재 보유 마일리지 이하인지 서버에서 엄격하게 검증해야 합니다.
+
+
+
+## 11. 파일 업로드 취약점 — 클라이언트 측(JavaScript) 확장자 검증 우회 (1/2)
+
+### 1) 웹셸(`.php`) 직접 업로드 시도 및 차단 확인
+
+![자료실 웹셸 업로드 시도](/assets/img/6일차1.webp)
+
+- 자료실 글쓰기 화면에서 작성자(`Frodo`), 제목(`webshell upload test`)을 입력하고 `simple-backdoor.php` 파일을 첨부합니다.
+
+![PHP 파일 업로드 차단 알림](/assets/img/6일차2.webp)
+
+- **저장** 버튼을 클릭하면 `"PHP,HTML 파일은 보안상 업로드할수 없습니다."`라는 경고창이 뜨며 업로드가 차단됩니다.
+
+![Burp Suite HTTP history 비어있음 확인](/assets/img/6일차3_Burp Suite의 Proxy에서HTTP history를 확인한 결과, 서버로 전달된 파일 업로드 요청 기록이 존재하지 않는다..webp)
+
+- **원인 분석:** Burp Suite `Proxy` → `HTTP history`를 확인해 보면 **서버로 전송된 파일 업로드 요청 기록이 전혀 존재하지 않습니다.**
+- 이는 서버가 아니라 **브라우저(클라이언트) 측 JavaScript**에서 확장자를 먼저 검사하여 요청 전송 자체를 막고 있다는 결정적인 단서입니다.
+
+### 2) `Intercept on` 활성화 및 재시도
+
+![Burp Suite Intercept on 활성화](/assets/img/6일차4.webp)
+![재시도 시 클라이언트 차단 확인](/assets/img/6일차5.webp)
+
+- Burp Suite에서 **`Intercept on`**을 켜고 다시 업로드를 시도해도, 동일한 경고창만 뜨며 프록시에 요청 패킷이 잡히지 않습니다.
+
+### 3) 글쓰기 페이지 응답(Response) 가로채기 및 JavaScript 검증 코드 확인
+
+![board_write.php GET 요청 가로채기](/assets/img/6일차6.webp)
+
+- 따라서 파일 업로드 요청이 아니라, 애초에 **글쓰기 폼을 불러오는 요청(`GET /gm/board_write.php?boardIndex=5`)**의 **응답(Response)**을 가로채 클라이언트 검증 코드를 분석·제거해야 합니다.
+
+![Intercept on 재확인](/assets/img/6일차7_응답메세지 수정.webp)
+![차단 알림 재확인](/assets/img/6일차8.webp)
+![board_write.php 요청 재확인](/assets/img/6일차9.webp)
+
+- Burp Suite에서 `Intercept on` 상태를 유지한 채 글쓰기 페이지(`GET /gm/board_write.php?boardIndex=5`)로 이동하고, 우클릭 → `Do intercept` → **`Response to this request`**를 선택해 `Forward` 전송합니다.
+
+![응답 내 JavaScript 확장자 검증 코드 확인](/assets/img/6일차10.webp)
+
+- **응답(Response) 코드 분석:**
+  ```javascript
+  else if (ext==".php" || ext==".PHP" || ext==".php3" || ext==".htm" || ext==".html" || ext==".HTM" || ext==".HTML")
+  {
+      alert("PHP,HTML 파일은 보안상 업로드할수 없습니다.");
+      form.up_file.focus();
+  }
+  ```
+- **핵심 원리:** 브라우저로 내려오는 HTML/JavaScript 응답 코드 안에 확장자 블랙리스트 검증 로직이 그대로 노출되어 있습니다. 공격자는 Burp Suite로 응답 메시지를 가로채 해당 `else if` 블록을 삭제하거나 변조한 뒤 브라우저에 전달함으로써, 클라이언트 측 검증을 손쉽게 무력화할 수 있습니다.
+
+
+
+## 12. 파일 업로드 취약점 — 응답(Response) 변조 완료 및 확장자 위장 우회 (2/2)
+
+### 1) 응답 변조를 통한 `simple-backdoor.php` 업로드 성공
+
+![등록완료 알림창](/assets/img/6일차11.webp)
+
+- `board_write.php`의 응답(Response)에서 클라이언트 측 JavaScript 확장자 검증 로직을 제거한 뒤 글을 등록하면 `"등록완료 하였습니다."` 알림창이 뜨며 업로드가 성공합니다.
+
+![첨부된 simple-backdoor.php 확인](/assets/img/6일차12.webp)
+
+- 작성된 게시글(`websehll upload1` / `Frodo`)의 첨부 항목에 **`simple-backdoor.php`**가 정상적으로 올라간 것을 확인할 수 있습니다.
+
+### 2) 참고: Kali Linux 기본 웹셸 경로 및 확장자 변경
+
+![기본 웹셸 경로 안내](/assets/img/webshell경로.png)
+
+- Kali Linux에 기본 내장된 PHP 웹셸 파일 경로는 다음과 같습니다.
+  ```bash
+  /usr/share/webshells/php/simple-backdoor.php
+  ```
+
+![웹셸 확장자 jpg로 복사](/assets/img/webshell확장자 변경.png)
+
+- 클라이언트 측 확장자 필터링을 우회하기 위해 웹셸 파일을 허용 확장자(`.jpg`)로 복사해 위장합니다.
+  ```bash
+  sudo cp /usr/share/webshells/php/simple-backdoor.php /home/kali/frodo.jpg
+  ```
+
+### 3) 요청(Request) 메시지 가로채기 및 확장자 변조 (`.jpg` → `.php`)
+
+![Burp Suite Intercept on 활성화](/assets/img/6일차13.webp)
+
+- Burp Suite `Proxy` → `Intercept`에서 **`Intercept on`**을 활성화합니다.
+
+![위장된 frodo.jpg 파일 첨부](/assets/img/6일차14.webp)
+
+- 글쓰기 화면에서 허용 확장자로 위장한 **`frodo.jpg`** 파일을 첨부해 클라이언트 측 JavaScript 검증을 정상 통과시킵니다.
+
+![업로드 요청 내 filename을 frodo.php로 변조](/assets/img/6일차15.webp)
+
+- **변조 내용:** 가로챈 `POST /gm/board_write_ok.php` 요청 본문에서 파일명(`filename`)을 `"frodo.jpg"` → **`"frodo.php"`**로 변경한 뒤 `Forward` 전송합니다.
+  ```http
+  Content-Disposition: form-data; name="up_file"; filename="frodo.php"
+  Content-Type: image/jpeg
+  ```
+- **핵심 원리:** `Content-Type`은 `image/jpeg`로 유지한 채 파일 확장자만 `.php`로 바꾸어 전송했을 때, 서버가 **업로드 파일의 확장자 및 실제 파일 내용을 재검증하지 않으면** 그대로 PHP 웹셸로 저장됩니다.
+
+### 4) Intercept 해제 및 업로드 완료 확인
+
+![Intercept 해제 후 등록완료](/assets/img/6일차16.webp)
+
+- `Forward` 전송 후 `Intercept off`로 해제하면 `"등록완료 하였습니다."` 알림창이 뜹니다.
+
+![첨부된 frodo.php 확인](/assets/img/6일차17.webp)
+
+- 등록된 게시글(`websehll upload2` / `Frodo`)에서 첨부 파일이 **`frodo.php`**로 저장된 것을 확인할 수 있습니다. 해당 파일을 클릭해 접근하면 업로드 경로(`/gm/upload/bbs/frodo.php`)에서 웹셸이 실행됩니다.
+
+### 5) 대응 방안
+
+- **서버 측 화이트리스트(White-list) 기반 확장자 검증:** 허용된 확장자(`jpg`, `png`, `pdf` 등) 외에는 서버에서 업로드를 차단합니다.
+- **파일명 난수화 및 경로 분리:** 업로드된 파일명을 무작위 문자열로 변경해 저장하고, 웹 루트 외부에 저장하여 URL로 직접 접근·실행할 수 없게 합니다.
+- **실행 권한 제거:** 업로드 디렉터리에 대해 웹 서버(Apache/Nginx)의 스크립트(PHP 등) 실행 권한을 비활성화합니다.

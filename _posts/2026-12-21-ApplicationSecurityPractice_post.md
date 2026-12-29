@@ -180,8 +180,6 @@
   - 결제 금액(`payM`), 배송비(`transM`), 포인트 차감액(`useP`)은 클라이언트에서 넘어온 값을 신뢰하지 말고 **서버 측 DB의 실제 상품 가격과 보유 잔액을 기준으로 재계산**해야 합니다.
   - `useP` 파라미터가 반드시 `0` 이상의 정수이며 사용자의 현재 보유 마일리지 이하인지 서버에서 엄격하게 검증해야 합니다.
 
-
-
 ## 11. 파일 업로드 취약점 — 클라이언트 측(JavaScript) 확장자 검증 우회 (1/2)
 
 ### 1) 웹셸(`.php`) 직접 업로드 시도 및 차단 확인
@@ -229,8 +227,6 @@
   }
   ```
 - **핵심 원리:** 브라우저로 내려오는 HTML/JavaScript 응답 코드 안에 확장자 블랙리스트 검증 로직이 그대로 노출되어 있습니다. 공격자는 Burp Suite로 응답 메시지를 가로채 해당 `else if` 블록을 삭제하거나 변조한 뒤 브라우저에 전달함으로써, 클라이언트 측 검증을 손쉽게 무력화할 수 있습니다.
-
-
 
 ## 12. 파일 업로드 취약점 — 응답(Response) 변조 완료 및 확장자 위장 우회 (2/2)
 
@@ -294,3 +290,87 @@
 - **서버 측 화이트리스트(White-list) 기반 확장자 검증:** 허용된 확장자(`jpg`, `png`, `pdf` 등) 외에는 서버에서 업로드를 차단합니다.
 - **파일명 난수화 및 경로 분리:** 업로드된 파일명을 무작위 문자열로 변경해 저장하고, 웹 루트 외부에 저장하여 URL로 직접 접근·실행할 수 없게 합니다.
 - **실행 권한 제거:** 업로드 디렉터리에 대해 웹 서버(Apache/Nginx)의 스크립트(PHP 등) 실행 권한을 비활성화합니다.
+
+
+
+## 11. MySQL 기본 구조 및 SQL Injection 사전 지식 (bee-box)
+
+### 1) MySQL 접속 및 데이터베이스 목록 확인
+
+![MySQL 접속 및 show databases](/assets/img/5일차3.webp)
+
+- `mysql -uroot -p` 명령으로 MySQL 서버에 접속한 뒤 `show databases;` 명령을 실행해 현재 생성된 데이터베이스 목록을 확인합니다.
+- **확인된 DB 목록:** `information_schema`, `bWAPP`, `drupageddon`, `gmshop`, `mysql`
+
+### 2) `bWAPP` 데이터베이스 선택 및 테이블 확인
+
+![bWAPP 테이블 목록 확인](/assets/img/5일차4.webp)
+
+- `use bWAPP;` 명령으로 작업할 데이터베이스를 선택한 뒤 `show tables;`를 실행합니다.
+- **확인된 테이블:** `blog`, `heroes`, `movies`, `users`, `visitors`
+
+### 3) `SELECT` 및 `LIKE` 구문을 이용한 영화 검색 원리
+
+![movies 테이블 전체 및 조건 조회](/assets/img/5일차5.webp)
+
+- `SELECT * FROM movies;`는 `movies` 테이블의 전체 10개 행을 조회합니다.
+- `SELECT * FROM movies WHERE title='iron man';`처럼 `=` 연산자를 사용하면 제목이 정확히 일치하는 1건(`Iron Man`, `2008`, `Tony Stark`, 재고 `53`)만 반환됩니다.
+
+![WHERE = vs LIKE 부분 일치 검색 비교](/assets/img/5일차6.webp)
+
+- `WHERE title='man'`은 정확히 `'man'`과 일치하는 제목이 없어 `Empty set`을 반환하지만, `WHERE title LIKE '%man%'`은 앞뒤에 어떤 문자가 오든 `man`이 포함된 3건(`Iron Man`, `Man of Steel`, `The Amazing Spider-Man`)을 모두 반환합니다.
+
+### 4) `ORDER BY`를 이용한 컬럼 인덱스 정렬 (컬럼 개수 파악 원리)
+
+![ORDER BY 컬럼 번호 정렬 확인](/assets/img/5일차7.webp)
+
+- `ORDER BY 2;`는 2번째 컬럼(`title`)을 기준으로 알파벳순 정렬합니다.
+- `ORDER BY 3;`는 3번째 컬럼(`release_year`)을 기준으로 연도순(`2008` → `2012` → `2013`) 정렬합니다.
+- **SQL Injection 활용 포인트:** UNION 기반 SQL Injection 수행 시 `ORDER BY 1, 2, 3...`으로 숫자를 키워가며 에러가 발생하는 지점을 찾아 **원본 쿼리의 컬럼 개수**를 알아낼 수 있습니다.
+
+### 5) `information_schema` 메타데이터 구조
+
+![information_schema 테이블 목록](/assets/img/5일차8.webp)
+![information_schema TABLES 조회](/assets/img/5일차9.webp)
+
+- `information_schema`는 MySQL의 모든 데이터베이스, 테이블, 컬럼 정보를 담고 있는 시스템 메타데이터 DB입니다.
+- 그중 **`TABLES`**(`TABLE_SCHEMA`, `TABLE_NAME` 컬럼 포함)와 **`COLUMNS`** 테이블은 SQL Injection 공격 시 **타깃 DB의 테이블명과 컬럼명을 열거**할 때 가장 핵심적으로 조회하는 대상입니다.
+
+---
+
+## 12. SQLMap 기본 옵션 확인 (`sqlmap -h`)
+
+![sqlmap 도움말 옵션 확인](/assets/img/5일차2.webp)
+
+- Kali Linux 터미널에서 `sudo sqlmap -h`를 실행해 SQLMap(`v1.9.4`)의 기본 도움말과 옵션을 확인합니다.
+  - **`-h`, `--help`:** 기본 도움말 출력 (`-hh`는 고급 도움말)
+  - **`-u URL`:** SQL Injection 취약점을 점검할 대상 URL 지정
+  - **`-v VERBOSE`:** 출력 상세 수준(`0~6`, 기본값 `1`)
+
+---
+
+## 13. SQLMap을 이용한 Blind SQL Injection 자동화 실습 (`bWAPP`)
+
+### 1) 타깃 URL 및 세션 쿠키 기반 DB 목록 추출 명령
+
+![sqlmap bWAPP Blind SQLi 실행](/assets/img/5일차10.jpg)
+
+```bash
+sudo sqlmap -u "http://192.168.219.130/bWAPP/sqli_4.php?title=iron+man&action=search" \
+  --cookie="security_level=0; PHPSESSID=78f237da7363f8cd26913929cc0d1dc1" \
+  --dbs --flush-session -batch
+```
+
+- **`-u "..."`:** bWAPP의 `SQL Injection - Blind - Boolean-Based`(`sqli_4.php`) 검색 요청 URL을 지정합니다.
+- **`--cookie="..."`:** 로그인이 필요한 페이지이므로 현재 브라우저 세션 쿠키(`PHPSESSID`, `security_level=0`)를 함께 전달합니다.
+- **`--dbs`:** 데이터베이스 목록 열거를 요청합니다.
+- **`--flush-session`:** 기존 SQLMap 세션 캐시를 초기화하고 처음부터 다시 진단합니다.
+- **`-batch`:** 실행 중 사용자에게 묻는 모든 프롬프트에 기본값으로 자동 응답합니다.
+
+### 2) 데이터베이스 목록 추출 결과 확인
+
+![sqlmap DB 목록 추출 완료](/assets/img/5일차11.webp)
+
+- SQLMap이 자동으로 Boolean-Based Blind SQL Injection을 수행해 총 5개의 데이터베이스 목록을 추출했습니다.
+- **추출 결과:** `bWAPP`, `drupageddon`, `gmshop`, `information_schema`, `mysql` — 앞서 `bee-box`의 MySQL CLI에서 `show databases;`로 직접 확인했던 결과와 정확히 일치합니다.
+- *(※ 추출된 데이터는 `/root/.local/share/sqlmap/output/192.168.219.130` 경로에 텍스트 파일로 자동 저장되며, `--threads` 옵션을 주면 병렬 처리로 더 빠르게 추출할 수 있습니다.)*
